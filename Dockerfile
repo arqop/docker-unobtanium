@@ -11,9 +11,10 @@ COPY --from=fetch /tmp/bin/unobtanium-cli /usr/local/bin/unobtanium-cli
 COPY licenses/upstream-COPYING /usr/share/doc/unobtanium/upstream-COPYING
 ENV HOME=/home/unobtanium
 WORKDIR /home/unobtanium
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 USER 10001:10001
 VOLUME ["/home/unobtanium/.unobtanium"]
 EXPOSE 65534
 HEALTHCHECK --interval=5m --timeout=10s --start-period=2m --retries=3 CMD unobtanium-cli -datadir=/home/unobtanium/.unobtanium getblockcount >/dev/null || exit 1
-ENTRYPOINT ["unobtaniumd"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["-datadir=/home/unobtanium/.unobtanium", "-conf=/home/unobtanium/.unobtanium/unobtanium.conf", "-printtoconsole"]

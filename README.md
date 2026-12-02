@@ -6,7 +6,7 @@ Runtime image for the official unobtanium daemon using upstream prebuilt binarie
 
 - Source: https://github.com/unobtanium-official/Unobtanium
 - Release: 0.11.5
-- Image: `ghcr.io/arqop/unobtanium:v0.11.5` (`linux/amd64`)
+- Image: `ghcr.io/arqop/unobtanium:v0.11.5-arqop1` (`linux/amd64`)
 - Runtime: UID/GID 10001, home `/home/unobtanium`, data `/home/unobtanium/.unobtanium`
 - P2P `65534`; RPC `65535` remains container-local.
 
@@ -19,3 +19,7 @@ The config explicitly binds P2P to IPv4 `0.0.0.0`. A published port alone does n
 ## Publish
 
 The Dockerfile pins and SHA-256 verifies each upstream binary archive (both Unitus binaries are verified separately). Push a version tag such as `v0.11.5` to build and publish the version plus `latest` to GHCR. The daemon runs directly as the entrypoint; it uses the matching home and data paths without a wrapper script.
+
+## RPC credentials and access
+
+The daemon reads unique `UNOBTANIUM_RPC_USER` and `UNOBTANIUM_RPC_PASSWORD` values from the parent `/mnt/disk6/arqop/.env` through read-only Compose secrets. Its entrypoint applies them to `/home/unobtanium/.unobtanium/unobtanium.conf` at startup and keeps that file at mode 0600. RPC is restricted to loopback and the dedicated `10.240.25.0/24` backend network; RPC is not published on the host. P2P remains published on the coin's existing port. To rotate credentials, update those two values in the root `.env` and recreate `unobtanium` with `docker compose up -d unobtanium` from `/mnt/disk6/arqop`; a plain container restart does not refresh Compose secrets.
