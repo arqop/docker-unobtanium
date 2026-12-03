@@ -24,10 +24,17 @@ services:
     networks:
       unobtanium_rpc_backend:
         ipv4_address: 10.240.25.2
+    healthcheck:
+      test: ["CMD", "unobtanium-cli", "-datadir=/home/unobtanium/.unobtanium", "-conf=/home/unobtanium/.unobtanium/unobtanium.conf", "-rpcconnect=10.240.25.2", "getblockcount"]
+      interval: 30s
+      timeout: 60s
+      retries: 10
+      start_period: 30m
 
 networks:
   unobtanium_rpc_backend:
     driver: bridge
+    enable_ipv6: true
     ipam:
       config:
         - subnet: "10.240.25.0/24"
