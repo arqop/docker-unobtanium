@@ -21,7 +21,6 @@ services:
       - "65534:65534"
     volumes:
       - ./unobtanium-data:/home/unobtanium/.unobtanium
-      - ./unobtanium.conf:/home/unobtanium/.unobtanium/unobtanium.conf:rw
     networks:
       unobtanium_rpc_backend:
         ipv4_address: 10.240.25.2
